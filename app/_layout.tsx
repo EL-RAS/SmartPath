@@ -1,24 +1,35 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+// ============================================================
+// SmartPath — app/_layout.tsx  (Expo Router root layout)
+// Sets up: RTL, theme, i18n, tab navigator
+// ============================================================
+
+import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
+import { I18nManager } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { useSettingsStore } from '../services/store';
+import { useTheme } from '../services/i18n';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+	const language = useSettingsStore((s) => s.preferences.language);
+	const { isDark } = useTheme();
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+	// Apply RTL when language is Arabic
+	useEffect(() => {
+		const shouldBeRTL = language === 'ar';
+		if (I18nManager.isRTL !== shouldBeRTL) {
+			I18nManager.allowRTL(shouldBeRTL);
+			I18nManager.forceRTL(shouldBeRTL);
+			// In production: restart the app via expo-updates
+		}
+	}, [language]);
+
+	return (
+		<>
+			<StatusBar style={isDark ? 'light' : 'dark'} />
+			<Stack screenOptions={{ headerShown: false }}>
+				<Stack.Screen name="(tabs)" />
+			</Stack>
+		</>
+	);
 }

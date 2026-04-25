@@ -1,35 +1,67 @@
-import { Tabs } from 'expo-router';
 import React from 'react';
-
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useTheme, useTranslation } from '../../services/i18n';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+	const { colors } = useTheme();
+	const { t } = useTranslation();
 
-  return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
-        }}
-      />
-    </Tabs>
-  );
+	const tabIcon = (name: string) =>
+		// eslint-disable-next-line react/display-name
+		({ color, size }: { color: string; size: number }) => (
+			<MaterialCommunityIcons name={name as any} color={color} size={size} />
+		);
+
+	return (
+		<Tabs
+			screenOptions={{
+				headerShown: false,
+				tabBarActiveTintColor: colors.primary,
+				tabBarInactiveTintColor: colors.textMuted,
+				tabBarStyle: {
+					backgroundColor: colors.surface,
+					borderTopColor: colors.border,
+					borderTopWidth: 1,
+					height: Platform.OS === 'ios' ? 80 : 62,
+					paddingBottom: Platform.OS === 'ios' ? 20 : 8,
+				},
+				tabBarLabelStyle: { fontSize: 11 },
+			}}
+		>
+			<Tabs.Screen
+				name="index"
+				options={{ tabBarLabel: t('map.title'), tabBarIcon: tabIcon('map') }}
+			/>
+			<Tabs.Screen
+				name="route-compare"
+				options={{ tabBarLabel: t('routeCompare.title'), tabBarIcon: tabIcon('routes') }}
+			/>
+			<Tabs.Screen
+				name="departure"
+				options={{
+					tabBarLabel: t('departure.title'),
+					tabBarIcon: tabIcon('clock-fast'),
+					tabBarBadge: '!',
+				}}
+			/>
+			<Tabs.Screen
+				name="report"
+				options={{ tabBarLabel: t('report.title'), tabBarIcon: tabIcon('alert-circle') }}
+			/>
+			<Tabs.Screen
+				name="parking"
+				options={{ tabBarLabel: t('parking.title'), tabBarIcon: tabIcon('parking') }}
+			/>
+			<Tabs.Screen
+				name="points"
+				options={{ tabBarLabel: t('points.title'), tabBarIcon: tabIcon('star-circle') }}
+			/>
+			<Tabs.Screen
+				name="settings"
+				options={{ tabBarLabel: t('settings.title'), tabBarIcon: tabIcon('cog') }}
+			/>
+		</Tabs>
+	);
 }
